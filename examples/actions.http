@@ -1,0 +1,94 @@
+@base = http://127.0.0.1:19801
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+# 1. Expected HTTP 200
+POST {{base}}/v1/actions/stage-cargo-circular
+Content-Type: application/json
+
+{
+  "packet": "first-issue",
+  "source": "North pier circular 41",
+  "entries": [
+    {
+      "id": "reefer-mass",
+      "alias": "MT",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": [
+        "reefer"
+      ],
+      "factor": "1000",
+      "maximum": "24000",
+      "line_kind": "manifest",
+      "citation": "North pier notation circular 41"
+    },
+    {
+      "id": "reefer-volume",
+      "alias": "MT",
+      "dimension": "volume",
+      "basis": "nominal",
+      "equipment": [
+        "reefer"
+      ],
+      "factor": "1",
+      "maximum": "70",
+      "line_kind": "manifest",
+      "citation": "North pier notation circular 41"
+    },
+    {
+      "id": "bad-factor",
+      "alias": "MT",
+      "dimension": "weight",
+      "basis": "net",
+      "equipment": [
+        "reefer"
+      ],
+      "factor": "0",
+      "maximum": "24000",
+      "line_kind": "manifest",
+      "citation": "North pier notation circular 41"
+    }
+  ]
+}
+
+###
+
+# 2. Expected HTTP 200
+POST {{base}}/v1/actions/show-source-rejections
+Content-Type: application/json
+
+{
+  "packet": "first-issue"
+}
+
+###
+
+# 3. Expected HTTP 200
+POST {{base}}/v1/actions/publish-cargo-circular
+Content-Type: application/json
+
+{
+  "packet": "first-issue",
+  "expected_version": 0
+}
+
+###
+
+# 4. Expected HTTP 200
+POST {{base}}/v1/actions/interpret-cargo-quantity
+Content-Type: application/json
+
+{
+  "quantity": "２，５ ＭＴ",
+  "decimal_mark": ",",
+  "dimension": "weight",
+  "basis": "net",
+  "equipment": "reefer"
+}
