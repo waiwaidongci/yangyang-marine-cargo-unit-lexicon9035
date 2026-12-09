@@ -1,0 +1,275 @@
+[
+  {
+    "action": "stage-cargo-circular",
+    "data": {
+      "packet": "reefer-24-circular",
+      "source": "North pier reefer notation circular",
+      "entries": [
+        {
+          "id": "rt-mt-net",
+          "alias": "MT",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "40000",
+          "line_kind": "manifest",
+          "citation": "Pier 41 reefer notation"
+        },
+        {
+          "id": "rt-rq-abbr",
+          "alias": "RQ",
+          "dimension": "weight",
+          "basis": "net",
+          "equipment": ["reefer"],
+          "factor": "1000",
+          "maximum": "40000",
+          "line_kind": "manifest",
+          "citation": "Special reefer abbreviation RQ"
+        }
+      ]
+    },
+    "expect": {"accepted": 2, "rejected": 0}
+  },
+  {
+    "action": "publish-cargo-circular",
+    "data": {"packet": "reefer-24-circular", "expected_version": 0},
+    "expect": {"version": 1}
+  },
+  {
+    "action": "flag-evidence",
+    "data": {
+      "incident": "rq-abbreviation-hold",
+      "record": "rt-rq-abbr",
+      "effect": "block",
+      "cause": "RQ abbreviation evidence suspended pending confirmation",
+      "expected_incident_sequence": 0
+    },
+    "expect": {"incident_sequence": 1}
+  },
+  {
+    "action": "submit-weighbridge-batch",
+    "data": {
+      "batch": "wb-batch-01",
+      "source": "North pier weighbridge",
+      "records": [
+        {"ticket": "rf-01", "weighbridge_kg": "1400", "record_id": "WB-01"},
+        {"ticket": "rf-02", "weighbridge_kg": "1400", "record_id": "WB-02"},
+        {"ticket": "rf-03", "weighbridge_kg": "1400", "record_id": "WB-03"},
+        {"ticket": "rf-04", "weighbridge_kg": "1400", "record_id": "WB-04"},
+        {"ticket": "rf-05", "weighbridge_kg": "1400", "record_id": "WB-05"},
+        {"ticket": "rf-06", "weighbridge_kg": "1400", "record_id": "WB-06"},
+        {"ticket": "rf-07", "weighbridge_kg": "1400", "record_id": "WB-07"},
+        {"ticket": "rf-24", "weighbridge_kg": "1450", "record_id": "WB-24",
+         "measured_at": "2026-12-07T09:30:00", "certificate": "scale-cert-9"}
+      ]
+    },
+    "expect": {"inserted": 8, "received": 8, "created": true}
+  },
+  {
+    "action": "check-reefer-payload",
+    "data": {
+      "reefer_payload_kg": 32000,
+      "container": "CN-REEFER-07",
+      "lines": [
+        {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-02", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-03", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-04", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-05", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-06", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-07", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-08", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-09", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-10", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-11", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-12", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-13", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-14", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-15", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-16", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-17", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-18", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-19", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-20", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-21", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-22", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-23", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+      ]
+    },
+    "expect": {
+      "ticket_count": 24,
+      "declared_total_kg": "31200",
+      "scale_ticket_count": 8,
+      "scale_over_count": 8,
+      "scale_difference_kg": "850",
+      "container_total_kg": "32050",
+      "loading_status": "over_payload",
+      "held_count": 1,
+      "adopted_count": 1,
+      "awaiting_confirmation_count": 0,
+      "unresolved_count": 0
+    }
+  },
+  {
+    "action": "submit-weighbridge-batch",
+    "data": {
+      "batch": "wb-batch-02-late",
+      "records": [
+        {"ticket": "rf-01", "weighbridge_kg": "1420", "record_id": "WB-01-R2"},
+        {"ticket": "rf-24", "weighbridge_kg": "1460", "record_id": "WB-24-R2"}
+      ]
+    },
+    "expect": {
+      "updated": 2,
+      "affected_tickets": ["rf-01", "rf-24"]
+    }
+  },
+  {
+    "action": "check-reefer-payload",
+    "data": {
+      "reefer_payload_kg": 32000,
+      "container": "CN-REEFER-07",
+      "lines": [
+        {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-02", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-03", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-04", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-05", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-06", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-07", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-08", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-09", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-10", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-11", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-12", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-13", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-14", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-15", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-16", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-17", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-18", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-19", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-20", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-21", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-22", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-23", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+      ]
+    },
+    "expect": {
+      "scale_difference_kg": "880",
+      "container_total_kg": "32080",
+      "loading_status": "over_payload"
+    }
+  },
+  {
+    "action": "issue-reefer-conclusion",
+    "data": {
+      "conclusion_no": "rl-reefer-24-001",
+      "operator": "dispatcher-1",
+      "reefer_payload_kg": 32000,
+      "container": "CN-REEFER-07",
+      "lines": [
+        {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-02", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-03", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-04", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-05", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-06", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-07", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-08", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-09", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-10", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-11", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-12", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-13", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-14", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-15", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-16", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-17", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-18", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-19", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-20", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-21", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-22", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-23", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+      ]
+    },
+    "expect": {
+      "created": true,
+      "conclusion_no": "rl-reefer-24-001",
+      "container_total_kg": "32080",
+      "loading_status": "over_payload"
+    }
+  },
+  {
+    "action": "issue-reefer-conclusion",
+    "data": {
+      "conclusion_no": "rl-reefer-24-001",
+      "operator": "dispatcher-1",
+      "reefer_payload_kg": 32000,
+      "container": "CN-REEFER-07",
+      "lines": [
+        {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-02", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-03", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-04", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-05", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-06", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-07", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-08", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-09", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-10", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-11", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-12", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-13", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-14", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-15", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-16", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-17", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-18", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-19", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-20", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-21", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-22", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-23", "quantity": "1.3 MT", "decimal_mark": "."},
+        {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+      ]
+    },
+    "expect": {"created": false, "replayed": true}
+  },
+  {
+    "action": "read-reefer-conclusion",
+    "data": {"conclusion_no": "rl-reefer-24-001"},
+    "expect": {
+      "conclusion_no": "rl-reefer-24-001",
+      "status": "issued",
+      "container_total_kg": "32080"
+    }
+  },
+  {
+    "action": "review-reefer-conclusion",
+    "data": {
+      "conclusion_no": "rl-reefer-24-001",
+      "operator": "dock-lead",
+      "verdict": "confirmed",
+      "note": "Weighbridge deltas reconciled into the container total",
+      "review_id": "rv-1"
+    },
+    "expect": {"ordinal": 1, "created": true, "conclusion_count": 1}
+  },
+  {
+    "action": "review-reefer-conclusion",
+    "data": {
+      "conclusion_no": "rl-reefer-24-001",
+      "operator": "dock-lead",
+      "verdict": "confirmed",
+      "note": "Weighbridge deltas reconciled into the container total",
+      "review_id": "rv-1"
+    },
+    "expect": {"ordinal": 1, "created": false, "replayed": true}
+  }
+]

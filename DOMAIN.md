@@ -2,7 +2,7 @@
 
 北码头的制单员在提交冷藏货箱舱单前，需要把不同承运商通告上的数量缩写释义换成统一计量。净重和毛重不能混用，有些缩写也被装箱员当成体积。75 千克的误差可能导致同一班次重复检查。审核员保存当时采用的通告及净重上限，并比对次日到达的补正。
 
-`stage-cargo-circular` 导入计量口径，`publish-cargo-circular` 生成可检索的发布版，`interpret-cargo-quantity` 根据文书类型、箱型和缩写取回候选。输入 `quantity`、`equipment`、`dimension`，可带 `basis`、`line_kind` 和 `decimal_mark`。系统先找对应设备的候选，再按有理数形式的十进制转换因子核对维度和载重阈值。审核员用 `capture-declaration-query` 保存核对凭据。`check-reefer-payload` 汇总多条净重并标出无法认定的行。
+`stage-cargo-circular` 导入计量口径，`publish-cargo-circular` 生成可检索的发布版，`interpret-cargo-quantity` 根据文书类型、箱型和缩写取回候选。输入 `quantity`、`equipment`、`dimension`，可带 `basis`、`line_kind` 和 `decimal_mark`。系统先找对应设备的候选，再按有理数形式的十进制转换因子核对维度和载重阈值。审核员用 `capture-declaration-query` 保存核对凭据。`check-reefer-payload` 汇总多条净重并标出无法认定的行；冷藏装载检查还接入地磅批次：地磅差额计入整柜，缩写证据暂停的票在“等待书面确认”与“按地磅替代”间裁决并回读依据，晚到批次只改受影响票，签发结论按原号冻结回读、复核重试不新增结论。操作细则见 [冷藏装载检查](docs/REEFER_LOADING.md)，24 票情景见 `fixtures/reefer-loading-24.json`。
 
 在新数据库运行 `python3 -m service demo`。`fixtures/cargo-circular-41.json` 以模拟北码头通告提交首版。系统把 `２，５ ＭＴ` 解释为 2500 千克的净重，并隔离一条零因子。制单员期间可核对临时暂停通知，下午更新冷柜上限后该行显示超限，恢复已核定的版本时留存变更与会签记录。
 

@@ -92,3 +92,72 @@ Content-Type: application/json
   "basis": "net",
   "equipment": "reefer"
 }
+
+###
+# 5. Reefer loading: ingest a weighbridge batch (24 tickets / 31.2 t declared / 32 t limit)
+POST {{base}}/v1/actions/submit-weighbridge-batch
+Content-Type: application/json
+
+{
+  "batch": "wb-batch-01",
+  "source": "North pier weighbridge",
+  "records": [
+    {"ticket": "rf-01", "weighbridge_kg": "1400", "record_id": "WB-01"},
+    {"ticket": "rf-24", "weighbridge_kg": "1450", "record_id": "WB-24",
+     "certificate": "scale-cert-9"}
+  ]
+}
+
+###
+# 6. Check the whole container: scale deltas count into the total and the
+#    suspended RQ abbreviation ticket is adjudicated (adopt weighbridge /
+#    await written confirmation) with the basis read back per ticket.
+POST {{base}}/v1/actions/check-reefer-payload
+Content-Type: application/json
+
+{
+  "reefer_payload_kg": 32000,
+  "container": "CN-REEFER-07",
+  "lines": [
+    {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+    {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+  ]
+}
+
+###
+# 7. Issue the loading conclusion under its original number; retrying with the
+#    same number and evidence returns the stored conclusion instead of a new one.
+POST {{base}}/v1/actions/issue-reefer-conclusion
+Content-Type: application/json
+
+{
+  "conclusion_no": "rl-reefer-24-001",
+  "operator": "dispatcher-1",
+  "reefer_payload_kg": 32000,
+  "lines": [
+    {"ticket": "rf-01", "quantity": "1.3 MT", "decimal_mark": "."},
+    {"ticket": "rf-24", "quantity": "1.3 RQ", "decimal_mark": "."}
+  ]
+}
+
+###
+# 8. Read the issued conclusion back by its original number (frozen snapshot).
+POST {{base}}/v1/actions/read-reefer-conclusion
+Content-Type: application/json
+
+{
+  "conclusion_no": "rl-reefer-24-001"
+}
+
+###
+# 9. Review retry with the same review_id is idempotent; it never adds a conclusion.
+POST {{base}}/v1/actions/review-reefer-conclusion
+Content-Type: application/json
+
+{
+  "conclusion_no": "rl-reefer-24-001",
+  "operator": "dock-lead",
+  "verdict": "confirmed",
+  "note": "Weighbridge deltas reconciled",
+  "review_id": "rv-1"
+}

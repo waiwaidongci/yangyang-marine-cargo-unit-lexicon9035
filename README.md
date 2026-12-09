@@ -46,10 +46,11 @@ service/             业务服务包
     journal.py         Prepare evidence packets and append immutable publication events.
     postings.py        Build structured posting keys incrementally from admitted evidence mutations.
     semantics.py       Interpret cargo line quantities by equipment, dimensions and unit regulation.
+    reefer.py          Reefer payload check, weighbridge batches, hold adjudication and issued conclusions.
     withdrawals.py     Maintain corrective incident overlays separately from immutable releases.
     workflow.py        Wire publication, operator review and online evidence retrieval.
 tests/               领域规则、持久化、HTTP 与 CLI 的回归测试
-fixtures/            演示步骤及可复用业务示例输入
+fixtures/            演示步骤及可复用业务示例输入（含 reefer-loading-24.json 24 票地磅情景）
 docs/                API、运维与业务操作步骤
 examples/            可执行的 HTTP 请求样例
 Dockerfile           Python 3.11.2 slim 镜像构建
@@ -63,4 +64,5 @@ Makefile             test、demo 和 run 快捷命令
 
 - [HTTP 接口](docs/API.md)与[HTTP 示例请求](examples/actions.http)
 - [端到端演示](docs/SCENARIO.md)
+- [冷藏装载检查与地磅裁决](docs/REEFER_LOADING.md)
 - [备份与恢复](docs/OPERATIONS.md)
